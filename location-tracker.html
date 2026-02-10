@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Location Tracker</title>
+    <link rel="stylesheet" href="location-tracker.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-location-arrow"></i>
+                    <h1>3D Location Tracker</h1>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="search-section">
+                    <h2><i class="fas fa-search"></i> Track Location</h2>
+                    <div class="input-group">
+                        <label for="phoneInput">Phone Number</label>
+                        <input 
+                            type="tel" 
+                            id="phoneInput" 
+                            placeholder="+1 (555) 123-4567"
+                            class="input-field"
+                        >
+                    </div>
+                    <div class="input-group">
+                        <label for="nameInput">Contact Name (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="nameInput" 
+                            placeholder="John Doe"
+                            class="input-field"
+                        >
+                    </div>
+                    <button id="trackBtn" class="track-btn">
+                        <i class="fas fa-radar"></i>
+                        Track Location
+                    </button>
+                    <button id="demoBtn" class="demo-btn">
+                        <i class="fas fa-play"></i>
+                        Run Demo
+                    </button>
+                </div>
+
+                <div class="location-info">
+                    <h3><i class="fas fa-info-circle"></i> Location Details</h3>
+                    <div class="info-card">
+                        <div class="info-item">
+                            <span class="info-label">Country:</span>
+                            <span id="country" class="info-value">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">City:</span>
+                            <span id="city" class="info-value">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Latitude:</span>
+                            <span id="latitude" class="info-value">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Longitude:</span>
+                            <span id="longitude" class="info-value">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">ISP:</span>
+                            <span id="isp" class="info-value">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Timezone:</span>
+                            <span id="timezone" class="info-value">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracking-history">
+                    <h3><i class="fas fa-history"></i> Recent Tracks</h3>
+                    <div id="historyList" class="history-list">
+                        <p class="empty-state">No tracking history yet</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Map Section -->
+            <main class="map-section">
+                <div class="map-controls">
+                    <button id="satelliteView" class="control-btn">
+                        <i class="fas fa-satellite"></i> Satellite
+                    </button>
+                    <button id="streetView" class="control-btn active">
+                        <i class="fas fa-map"></i> Street
+                    </button>
+                    <button id="toggle3D" class="control-btn">
+                        <i class="fas fa-cube"></i> 3D View
+                    </button>
+                </div>
+                
+                <div id="map" class="map-container"></div>
+                
+                <div id="scene3D" class="scene-3d hidden">
+                    <canvas id="canvas3D"></canvas>
+                    <div class="scene-info">
+                        <h3>3D Globe View</h3>
+                        <p>Drag to rotate • Scroll to zoom</p>
+                    </div>
+                </div>
+
+                <div class="radar-overlay hidden" id="radarOverlay">
+                    <div class="radar-circle"></div>
+                    <div class="radar-line"></div>
+                    <div class="radar-text">Scanning...</div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="stat-content">
+                    <h4>Total Tracks</h4>
+                    <p id="totalTracks">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <div class="stat-content">
+                    <h4>Last Updated</h4>
+                    <p id="lastUpdate">--</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-globe"></i>
+                <div class="stat-content">
+                    <h4>Countries</h4>
+                    <p id="countriesCount">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-signal"></i>
+                <div class="stat-content">
+                    <h4>Accuracy</h4>
+                    <p id="accuracy">High</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Location tracked successfully!</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Tracking location...</p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="location-tracker.js"></script>
+</body>
+</html>
